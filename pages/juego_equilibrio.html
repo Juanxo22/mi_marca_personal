@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre mí | Juan Fernando López</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+
+    <div id="navbar-container"></div>
+
+<!--Juego-->
+<div id="game-container-blogger">
+  <div class="hidden" id="hud">
+      <div class="hud-panel hud-left">
+          <div class="bar-container"><span class="bar-label">😊</span>
+              <div class="bar-bg"><div class="bar-fill" id="happy-bar" style="background: rgb(245, 158, 11);"></div></div>
+          </div>
+          <div class="bar-container">
+              <span class="bar-label">❤️</span>
+              <div class="bar-bg"><div class="bar-fill" id="health-bar" style="background: rgb(239, 68, 68);"></div></div>
+          </div>
+          <div class="bar-container">
+              <span class="bar-label">💰</span>
+              <div class="bar-bg"><div class="bar-fill" id="finance-bar" style="background: rgb(16, 185, 129);"></div></div>
+          </div>
+      </div>
+      <div class="hud-panel hud-right">
+          <div class="age-display" id="hud-age">Edad: 0</div>
+      </div>
+  </div>
+
+  <div id="touch-controls">
+      <div class="touch-btn" id="btn-left">◀</div>
+      <div class="touch-btn" id="btn-right">▶</div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="screen" id="screen-menu">
+      <h1 class="game-title">EQUILIBRIO</h1>
+      <p class="game-text">Cada decisión tiene un costo. Aprende a balancear tu vida.</p>
+      <button class="btn" id="btn-to-instructions">Jugar</button>
+  </div>
+
+  <div class="screen hidden" id="screen-instructions">
+      <h2 class="game-subtitle">Instrucciones de Vida</h2>
+      <p class="game-text">Las tarjetas caen lentamente para permitirte una lectura clara antes de decidir:</p>
+      <p style="color: white; font-size: 0.95rem; margin-bottom: 15px;">
+          👉 <strong>Atrapa la tarjeta:</strong> Aceptas sus consecuencias.<br />
+          👉 <strong>Déjala caer al vacío:</strong> La rechazas (aplica el impacto opuesto).
+      </p>
+      <div class="instruction-grid">
+          <div class="metric-info"><span>😊</span>Felicidad</div>
+          <div class="metric-info"><span>❤️</span>Salud</div>
+          <div class="metric-info"><span>💰</span>Finanzas</div>
+      </div>
+      <button class="btn" id="btn-start">Empezar Vida</button>
+  </div>
+
+  <div class="screen hidden" id="screen-end">
+      <h2 class="game-subtitle" id="end-title">Resumen de Vida</h2>
+      <div class="dashboard">
+          <div class="verdict-title" id="end-verdict-title">Veredicto Final</div>
+          <div class="verdict-desc" id="end-verdict-desc">Tu historia...</div>
+          <div class="stat-row">
+              <span>Índice de Equilibrio</span>
+              <span class="stat-val gold" id="stat-balance">0/100</span>
+          </div>
+          <div class="stat-row">
+              <span>Felicidad Restante</span>
+              <span class="stat-val" id="stat-happy">0%</span>
+          </div>
+          <div class="stat-row">
+              <span>Salud Física</span>
+              <span class="stat-val" id="stat-health">0%</span>
+          </div>
+          <div class="stat-row">
+              <span>Salud Financiera</span>
+              <span class="stat-val" id="stat-finance">0%</span>
+          </div>
+      </div>
+      <button class="btn" id="btn-restart">Reiniciar Vida</button>
+  </div>
+</div>
+
+<style>
+    /* Contenedor adaptado a la maquetación de Blogger con altura inicial segura */
+    #game-container-blogger {
+      position: relative !important;
+      width: 100% !important; 
+      height: 70vh; 
+      background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+      overflow: hidden !important;
+      border-radius: 12px; 
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #f8fafc;
+      box-sizing: border-box;
+  }
+
+  #game-container-blogger canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+  }
+
+  /* --- UI Screens --- */
+  #game-container-blogger .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.98);
+      box-sizing: border-box;
+  }
+
+  #game-container-blogger .screen.hidden {
+      display: none !important;
+  }
+
+  #game-container-blogger .game-title {
+      font-size: calc(1.8rem + 1.2vw) !important;
+      font-weight: 800 !important;
+      margin: 0 0 12px 0 !important;
+      background: linear-gradient(45deg, #6366f1, #a855f7, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #6366f1;
+  }
+
+  #game-container-blogger .game-subtitle {
+      font-size: calc(1.3rem + 0.8vw) !important;
+      margin: 0 0 12px 0 !important;
+      color: #fff !important;
+  }
+
+  #game-container-blogger .game-text {
+      color: #94a3b8 !important;
+      margin: 0 0 20px 0 !important;
+      font-size: calc(0.9rem + 0.1vw) !important;
+      line-height: 1.5 !important;
+      max-width: 500px;
+  }
+
+  #game-container-blogger .btn {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important;
+      color: white !important;
+      border: none !important;
+      padding: 14px 28px !important;
+      font-size: 1.05rem !important;
+      font-weight: 600 !important;
+      border-radius: 12px !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4) !important;
+      width: 85%;
+      max-width: 260px;
+      margin-bottom: 12px;
+      box-sizing: border-box;
+  }
+
+  #game-container-blogger .instruction-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 15px 0;
+      width: 100%;
+      max-width: 450px;
+      box-sizing: border-box;
+  }
+
+  #game-container-blogger .metric-info {
+      background: #1e293b;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: #f8fafc;
+  }
+
+  #game-container-blogger .metric-info span {
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: 4px;
+  }
+
+  /* --- HUD --- */
+  #game-container-blogger #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 12px;
+      pointer-events: none;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      box-sizing: border-box;
+  }
+
+  #game-container-blogger .hud-panel {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px;
+  }
+
+  #game-container-blogger .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 240px;
+  }
+
+  #game-container-blogger .bar-container {
+      display: flex;
+      align-items: center;
+      font-size: 0.85rem;
+      gap: 8px;
+  }
+
+  #game-container-blogger .bar-label { width: 20px; text-align: center; }
+
+  #game-container-blogger .bar-bg {
+      flex-grow: 1;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+  }
+
+  #game-container-blogger .bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.2s ease;
+  }
+
+  #game-container-blogger .hud-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      min-width: 90px;
+  }
+
+  #game-container-blogger .age-display { font-size: 1.1rem; font-weight: bold; color: #fff; }
+
+  /* --- Controles Táctiles --- */
+  #game-container-blogger #touch-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 25px;
+      pointer-events: none;
+      z-index: 5;
+      box-sizing: border-box;
+  }
+
+  #game-container-blogger .touch-btn {
+      width: 65px;
+      height: 65px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      color: white;
+      pointer-events: auto;
+      cursor: pointer;
+  }
+
+  /* --- Dashboard Final --- */
+  #game-container-blogger .dashboard {
+      width: 100%;
+      max-width: 450px;
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 12px 0;
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: left;
+      box-sizing: border-box;
+  }
+
+  #game-container-blogger .verdict-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 5px;
+      text-align: center;
+  }
+
+  #game-container-blogger .verdict-desc {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      text-align: center;
+  }
+
+  #game-container-blogger .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.9rem;
+      color: #94a3b8;
+  }
+
+  #game-container-blogger .stat-val { font-weight: bold; color: #fff; }
+  #game-container-blogger .stat-val.gold { color: #f59e0b; font-size: 1.05rem; }
+</style>
+
+    <script>
+        (function() {
+            const DECISIONS_DATABASE = [
+                ["Comida Chatarra", "🍔", 8, -12, -5],
+                ["Vacaciones", "🧳", 15, 8, -12],
+                ["Ahorrar 10%", "💰", 0, 0, 10],
+                ["Ahorrar 50%", "💳", -10, 0, 20],
+                ["Comprar Casa", "🏠", 10, 3, 12],
+                ["Carro Financiado", "🚗", 8, 0, -18],
+                ["Hacer Ejercicio", "🏃", 5, 15, -2],
+                ["Dormir Bien", "😴", 6, 12, 0],
+                ["Emprender", "💼", -6, -4, 18],
+                ["Redes Sociales Excesivas", "📱", 4, -8, -3],
+                ["Leer Libros", "🧠", 2, 3, 8],
+                ["Fumar", "🚬", 4, -18, -8],
+                ["Fondo de Emergencia", "🏦", -2, 0, 15],
+                ["Apuestas", "🎰", 8, -3, -25],
+                ["Estudiar", "📚", -4, 0, 15],
+                ["Alimentación Saludable", "🥗", -2, 14, -4],
+                ["Meditación", "🧘", 8, 8, 0],
+                ["Fiesta Loca", "🍷", 12, -10, -6],
+                ["Videojuegos", "🎮", 10, -6, -3],
+                ["Adoptar Mascota", "🐶", 14, 2, -5],
+                ["Chequeo Médico", "🏥", 0, 14, -5],
+                ["Compras Impulsivas", "🛒", 10, 0, -12]
+            ];
+
+            const AudioEngine = {
+                ctx: null,
+                init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+                play(type) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                const now = this.ctx.currentTime;
+                if (type === 'good') {
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.1);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.12);
+                    osc.start(now); osc.stop(now + 0.12);
+                } else if (type === 'bad') {
+                    osc.frequency.setValueAtTime(293.66, now);
+                    osc.frequency.linearRampToValueAtTime(120, now + 0.2);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.linearRampToValueAtTime(0, now + 0.2);
+                    osc.start(now); osc.stop(now + 0.2);
+                }
+            }
+        };
+
+        const CONFIG = {
+            lifeDurationSeconds: 90, 
+            maxAge: 80,
+            initialFallSpeed: 95, 
+            spawnInterval: 2.4
+        };
+
+        let container, canvas, ctx;
+        let happy = 100, health = 100, finance = 100, age = 0;
+        let playerX = 0, playerWidth = 130, playerHeight = 16;
+        let cardWidth = 145, cardHeight = 70;
+        let activeCards = [];
+        let gameActive = false, lastTime = 0, spawnTimer = 0;
+        let keys = { left: false, right: false };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            container = document.getElementById('game-container-blogger');
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            resizeGame();
+            window.addEventListener('resize', resizeGame);
+            
+            container.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive: false });
+            
+            setupInputs();
+            setupNavigation();
+            });
+
+            function resizeGame() {
+                const containerTop = container.getBoundingClientRect().top;
+                let availableHeight = window.innerHeight - containerTop - 15;
+            
+                if (availableHeight < 400) availableHeight = 450;
+
+                container.style.height = availableHeight + "px";
+                canvas.width = container.clientWidth;
+                canvas.height = availableHeight;
+            
+                if (canvas.width < 550) { 
+                    playerWidth = canvas.width * 0.28; 
+                    cardWidth = canvas.width * 0.35; // Incrementado levemente para mejorar legibilidad
+                } else {
+                    playerWidth = 140; 
+                    cardWidth = 150;
+                }
+            
+                if(!gameActive) {
+                    playerX = canvas.width / 2 - playerWidth / 2;
+                }
+            }
+
+        function setupInputs() {
+            window.addEventListener('keydown', e => {
+                if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = true;
+                if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
+            });
+            window.addEventListener('keyup', e => {
+                if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = false;
+                if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = false;
+            });
+            document.getElementById('btn-left').addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
+            document.getElementById('btn-left').addEventListener('touchend', () => keys.left = false);
+            document.getElementById('btn-right').addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
+            document.getElementById('btn-right').addEventListener('touchend', () => keys.right = false);
+            }
+
+            function setupNavigation() {
+                document.getElementById('btn-to-instructions').addEventListener('click', () => {
+                    AudioEngine.init();
+                    switchScreen('screen-menu', 'screen-instructions');
+                });
+                document.getElementById('btn-start').addEventListener('click', () => {
+                    switchScreen('screen-instructions', null);
+                    document.getElementById('hud').classList.remove('hidden');
+                    startGame();
+                });
+                document.getElementById('btn-restart').addEventListener('click', () => {
+                    switchScreen('screen-end', null);
+                    document.getElementById('hud').classList.remove('hidden');
+                    startGame();
+                });
+            }
+
+            function switchScreen(fromId, toId) {
+                if (fromId) container.querySelector('#' + fromId).classList.add('hidden');
+                if (toId) container.querySelector('#' + toId).classList.remove('hidden');
+            }
+
+            function startGame() {
+                happy = 100; health = 100; finance = 100; age = 0;
+                activeCards = [];
+                gameActive = true;
+                spawnTimer = CONFIG.spawnInterval;
+                lastTime = performance.now();
+                playerX = canvas.width / 2 - playerWidth / 2;
+                updateHUD();
+                requestAnimationFrame(gameLoop);
+            }
+
+            function updateHUD() {
+                container.querySelector('#happy-bar').style.width = `${happy}%`;
+                container.querySelector('#health-bar').style.width = `${health}%`;
+                container.querySelector('#finance-bar').style.width = `${finance}%`;
+                container.querySelector('#hud-age').innerText = `Edad: ${Math.floor(age)}`;
+            }
+
+            function gameLoop(currentTime) {
+                if (!gameActive) return;
+                let dt = (currentTime - lastTime) / 1000;
+                if (dt > 0.1) dt = 0.1;
+                lastTime = currentTime;
+
+                age += (CONFIG.maxAge / CONFIG.lifeDurationSeconds) * dt;
+                if (age >= CONFIG.maxAge) {
+                    age = CONFIG.maxAge;
+                    endGame(true);
+                    return;
+                }
+
+                let speed = canvas.width * 0.95; 
+                if (keys.left) playerX -= speed * dt;
+                if (keys.right) playerX += speed * dt;
+                playerX = Math.max(0, Math.min(canvas.width - playerWidth, playerX));
+
+                spawnTimer += dt;
+                if (spawnTimer >= CONFIG.spawnInterval) {
+                    spawnTimer = 0;
+                    let randomX = Math.random() * (canvas.width - cardWidth);
+                    let decision = DECISIONS_DATABASE[Math.floor(Math.random() * DECISIONS_DATABASE.length)];
+                    activeCards.push({ x: randomX, y: -cardHeight, width: cardWidth, height: cardHeight, data: decision });
+                }
+
+                let fallSpeed = CONFIG.initialFallSpeed + (age * 0.6); 
+                let playerY = canvas.height - 120; 
+
+                for (let i = activeCards.length - 1; i >= 0; i--) {
+                    let card = activeCards[i];
+                    card.y += fallSpeed * dt;
+
+                    if (card.y + card.height >= playerY && card.y <= playerY + playerHeight &&
+                        card.x + card.width >= playerX && card.x <= playerX + playerWidth) {
+                        modifyMetrics(card.data[2], card.data[3], card.data[4]);
+                        AudioEngine.play('good');
+                        activeCards.splice(i, 1);
+                        continue;
+                    }
+
+                    if (card.y > canvas.height) {
+                        modifyMetrics(-card.data[2] * 0.5, -card.data[3] * 0.5, -card.data[4] * 0.5);
+                        AudioEngine.play('bad');
+                        activeCards.splice(i, 1);
+                    }
+                }
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                activeCards.forEach(card => {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    if (ctx.roundRect) { ctx.roundRect(card.x, card.y, card.width, card.height, 10); }
+                    else { ctx.rect(card.x, card.y, card.width, card.height); }
+                    ctx.fill(); ctx.stroke();
+
+                    // Lógica de Renderizado de Texto Multilínea Dinámico
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 11px system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    let fullText = `${card.data[1]} ${card.data[0]}`;
+                    let maxWidth = card.width - 12; // Margen interno seguro
+                    let words = fullText.split(' ');
+                    let lines = [];
+                    let currentLine = words[0];
+
+                    for (let w = 1; w < words.length; w++) {
+                        let testLine = currentLine + ' ' + words[w];
+                        let metrics = ctx.measureText(testLine);
+                        if (metrics.width > maxWidth) {
+                            lines.push(currentLine);
+                            currentLine = words[w];
+                        } else {
+                            currentLine = testLine;
+                        }
+                    }
+                    lines.push(currentLine);
+
+                    // Dibujar las líneas calculadas perfectamente centradas verticalmente
+                    let lineHeight = 14;
+                    let startY = card.y + (card.height / 2) - ((lines.length - 1) * lineHeight / 2);
+                    
+                    lines.forEach((line, index) => {
+                        ctx.fillText(line, card.x + card.width / 2, startY + (index * lineHeight));
+                    });
+                });
+
+                let grad = ctx.createLinearGradient(playerX, playerY, playerX+playerWidth, playerY);
+                grad.addColorStop(0, '#6366f1'); grad.addColorStop(1, '#a855f7');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                if (ctx.roundRect) { ctx.roundRect(playerX, playerY, playerWidth, playerHeight, 6); } 
+                else { ctx.rect(playerX, playerY, playerWidth, playerHeight); }
+                ctx.fill();
+
+                updateHUD();
+
+                if (happy <= 0 || health <= 0 || finance <= 0) {
+                    endGame(false);
+                } else {
+                    requestAnimationFrame(gameLoop);
+                }
+            }
+
+            function modifyMetrics(h, he, f) {
+                happy = Math.min(100, Math.max(0, happy + h));
+                health = Math.min(100, Math.max(0, health + he));
+                finance = Math.min(100, Math.max(0, finance + f));
+            }
+
+            function endGame(reachedEighty) {
+                gameActive = false;
+                container.querySelector('#hud').classList.add('hidden');
+                
+                let title = container.querySelector('#end-title');
+                let vTitle = container.querySelector('#end-verdict-title');
+                let vDesc = container.querySelector('#end-verdict-desc');
+
+                let avg = (happy + health + finance) / 3;
+                let dev = Math.sqrt((Math.pow(happy-avg,2) + Math.pow(health-avg,2) + Math.pow(finance-avg,2))/3);
+                let balanceScore = Math.max(0, Math.min(100, Math.round(100 - (dev * 2))));
+
+                container.querySelector('#stat-balance').innerText = `${balanceScore}/100`;
+                container.querySelector('#stat-happy').innerText = `${Math.round(happy)}%`;
+                container.querySelector('#stat-health').innerText = `${Math.round(health)}%`;
+                container.querySelector('#stat-finance').innerText = `${Math.round(finance)}%`;
+
+                if (!reachedEighty) {
+                    title.innerText = "Fin de la Vida Prematuro";
+                    if (health <= 0) {
+                    vTitle.innerText = "Colapso de Salud";
+                    vDesc.innerText = "Has fallecido por descuidar tu cuerpo. Ningún éxito financiero o placer de corto plazo puede reemplazar la salud física.";
+                    } else if (finance <= 0) {
+                    vTitle.innerText = "Bancarrota Absoluta";
+                    vDesc.innerText = "Has terminado en una situación financiera insostenible. El colapso financiero truncó tu estabilidad.";
+                    } else if (happy <= 0) {
+                    vTitle.innerText = "Vacío Emocional";
+                    vDesc.innerText = "Viviste una vida infeliz e inestable emocionalmente. Tu bienestar psicológico colapsó.";
+                    }
+                } else {
+                    title.innerText = "Felicidades, llegaste a los 80";
+                    if (balanceScore >= 75) {
+                    vTitle.innerText = "Vida Extraordinariamente Equilibrada";
+                    vDesc.innerText = "Lograste el verdadero éxito: mantener tu bienestar mental, tu cuerpo óptimo y tus cuentas estables en perfecta armonía.";
+                    } else if (finance > 75) {
+                    vTitle.innerText = "Patrimonio Alto, Vida Vacía";
+                    vDesc.innerText = "Construiste una gran fortuna económica, pero dejaste tu felicidad de lado. Disfrutaste de la vida mucho menos de lo que pudiste.";
+                    } else {
+                    vTitle.innerText = "Aventurero pero Inestable";
+                    vDesc.innerText = "Viviste grandes momentos de felicidad, pero una mejor planificación financiera te hubiera dado más tranquilidad al final del viaje.";
+                    }
+                }
+
+                switchScreen(null, 'screen-end');
+            }
+        })();
+    </script>
+    <script>
+        fetch('nav.html')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('navbar-container').innerHTML = data;
+            });
+    </script>
+
+</body>
+</html>

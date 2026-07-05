@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre mí | Juan Fernando López</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+
+    <div id="navbar-container"></div>
+
+    <main class="section">
+        <div class="simulador-wrapper">
+            <div class="simulador-wrapper" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #2c3e50; padding: 20px; box-sizing: border-box; width: 100%; display: flex; justify-content: center;">
+                <div class="simulador-container" style="width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box;">
+                    <div style="max-width: 500px; margin: 0 auto 20px auto;">
+                        <a href="javascript:history.back()" style="display: inline-flex; align-items: center; color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                            <span style="margin-right: 8px;">←</span> Volver atrás
+                        </a>
+                    </div>
+                    <div class="header" style="text-align: center; padding: 10px 0;">
+                        <h1 style="margin: 0; font-size: 1.8rem; color: #1a252f;">Simulador de deuda</h1>
+                        <p style="color: #7f8c8d; margin: 5px 0 0 0;">Proyecta abonos a capital y descubre cuánto dinero ahorrar</p>
+                    </div>
+
+                    <div class="card" style="background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); box-sizing: border-box; width: 100%;">
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Valor del Préstamo ($)</label>
+                            <input id="monto" type="text" value="$100,000,000" style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Tipo de Tasa</label>
+                            <select id="tipoTasa" style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                                <option value="EA">Anual (EA)</option>
+                                <option value="MV">Mensual (MV)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Tasa de Interés (%)</label>
+                            <input id="tasa" type="text" value="12.0%" style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Plazo (Meses)</label>
+                            <input id="plazo" type="number" value="240" style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Seguros Mensuales ($)</label>
+                            <input id="seguro" type="text" value="$60,000" style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Abono extra mensual ($)</label>
+                            <input id="abonoExtra" type="text" value="$200,000" style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                        </div>
+                        <button onclick="calcularSimulacion()" style="width: 100%; background-color: #2ecc71; color: white; border: none; padding: 14px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background-color 0.2s;">Calcular proyección</button>
+                    </div>
+
+                    <div class="resumen-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        <div class="card" style="background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                            <strong style="display: block; margin-bottom: 8px;">Cuota Base + Seguro</strong>
+                            <div id="cardCuota" style="font-size: 1.2rem; font-weight: bold;">$0.00</div>
+                        </div>
+                        <div class="card" style="background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                            <strong style="display: block; margin-bottom: 8px;">Ahorro Intereses</strong>
+                            <div id="cardAhorroInt" style="font-size: 1.2rem; font-weight: bold; color: #2ecc71;">$0.00</div>
+                        </div>
+                        <div class="card" style="background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                            <strong style="display: block; margin-bottom: 8px;">Tiempo Ahorrado</strong>
+                            <div id="cardAhorroMes" style="font-size: 1.2rem; font-weight: bold;">0 meses</div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                        <h3 style="margin-top: 0; margin-bottom: 20px;">Tabla de desarrollo</h3>
+                        <div class="table-container" style="overflow-x: auto; margin-top: 10px;">
+                            <table id="tablaAmortizacion" style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                                <thead>
+                                    <tr style="background-color: #f8fafc;">
+                                        <th style="padding: 12px; border-bottom: 2px solid #e2e8f0; text-align: left;">Mes</th>
+                                        <th style="padding: 12px; border-bottom: 2px solid #e2e8f0; text-align: left;">Cuota Total</th>
+                                        <th style="padding: 12px; border-bottom: 2px solid #e2e8f0; text-align: left;">Capital</th>
+                                        <th style="padding: 12px; border-bottom: 2px solid #e2e8f0; text-align: left;">Interés</th>
+                                        <th style="padding: 12px; border-bottom: 2px solid #e2e8f0; text-align: left;">Seguro</th>
+                                        <th style="padding: 12px; border-bottom: 2px solid #e2e8f0; text-align: left;">Saldo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cuerpoTabla"></tbody>
+                            </table>
+                        </div>
+                        <button style="width: 100%; background-color: #1f7244; color: white; border: none; padding: 14px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 20px;" onclick="descargarExcel()">Descargar Excel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Finanzas personales © 2026</p>
+    </footer>
+
+    <script>
+        function limpiarVal(v) { return parseFloat(v.toString().replace(/\$/g, "").replace(/,/g, "").replace(/%/g, "")) || 0; }
+        function formatoMoneda(v) { return "$" + Math.round(v).toLocaleString('es-CO'); }
+
+        window.calcularSimulacion = function() {
+            const monto = limpiarVal(document.getElementById('monto').value);
+            const tasaInput = limpiarVal(document.getElementById('tasa').value);
+            const plazo = parseInt(document.getElementById('plazo').value) || 0;
+            const seguro = limpiarVal(document.getElementById('seguro').value);
+            const abonoExtra = limpiarVal(document.getElementById('abonoExtra').value);
+            const tipoTasa = document.getElementById('tipoTasa').value;
+
+            let tasaMensual = tipoTasa === "EA" ? Math.pow(1 + (tasaInput / 100), 1 / 12) - 1 : (tasaInput / 100);
+            let cuotaBase = tasaMensual > 0 ? (monto * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -plazo)) : (monto / plazo);
+
+            // Escenario original (sin abonos)
+            let totalInteresesOriginal = (cuotaBase * plazo) - monto;
+
+            let saldoCE = monto;
+            let totalIntExtra = 0;
+            let mesesReales = 0;
+            const cuerpo = document.getElementById('cuerpoTabla');
+            cuerpo.innerHTML = "";
+
+            for (let mes = 1; mes <= plazo; mes++) {
+                if (saldoCE <= 0) break;
+                let intMes = saldoCE * tasaMensual;
+                let capMes = cuotaBase - intMes;
+                
+                // Asegurar que el abono no sobrepase el saldo pendiente
+                let pagoExtraActual = Math.min(abonoExtra, Math.max(0, saldoCE - capMes));
+                
+                saldoCE -= (capMes + pagoExtraActual);
+                mesesReales++;
+                totalIntExtra += intMes;
+                
+                cuerpo.innerHTML += `<tr><td>${mes}</td><td>${formatoMoneda(cuotaBase + seguro + pagoExtraActual)}</td><td>${formatoMoneda(capMes + pagoExtraActual)}</td><td>${formatoMoneda(intMes)}</td><td>${formatoMoneda(seguro)}</td><td>${formatoMoneda(Math.max(0, saldoCE))}</td></tr>`;
+            }
+
+            let ahorroIntereses = totalInteresesOriginal - totalIntExtra;
+            
+            document.getElementById('cardCuota').innerText = formatoMoneda(cuotaBase + seguro);
+            document.getElementById('cardAhorroInt').innerText = formatoMoneda(Math.max(0, ahorroIntereses));
+            document.getElementById('cardAhorroMes').innerText = (plazo - mesesReales) + " meses";
+        };
+
+        window.descargarExcel = function() {
+            const libro = XLSX.utils.table_to_book(document.getElementById('tablaAmortizacion'));
+            XLSX.writeFile(libro, "Simulacion_Credito.xlsx");
+        };
+    </script>
+
+    <script src="assets/js/app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        fetch('nav.html')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('navbar-container').innerHTML = data;
+            });
+    </script>
+</body>
+</html>

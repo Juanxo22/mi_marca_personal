@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre mí | Juan Fernando López</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+
+    <div id="navbar-container"></div>
+
+    <main class="section-container" id="main-content">
+        <!-- Menú Inicial -->
+        <section id="menu-principal">
+            <h1>Finanzas Personales</h1>
+            <div class="grid-menu">
+                <button class="card-btn" onclick="window.location.href='calculadora.html'">Calculadora financiera</button>
+                <button class="card-btn" onclick="window.location.href='pilares.html'">Aprender leyendo</button>
+                <button class="card-btn" onclick="window.location.href='juegos.html'">Aprende jugando</button>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Finanzas personales © 2026</p>
+    </footer>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        fetch('nav.html')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('navbar-container').innerHTML = data;
+            });
+    </script>
+</body>
+</html>
