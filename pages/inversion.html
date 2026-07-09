@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre mí | Juan Fernando López</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+
+    <header class="nav">
+        <nav>
+            <a href="../index.html">Inicio</a>
+            <a href="sobre.html">Sobre mí</a>
+            <a href="finanzas.html">Finanzas</a>
+            <a href="contacto.html">Contacto</a>
+        </nav>
+    </header>
+
+    <main class="section">
+            <div class="simulador-wrapper">
+                <div class="simulador-container">
+                    <div style="max-width: 500px; margin: 0 auto 20px auto;">
+                        <a href="javascript:history.back()" style="display: inline-flex; align-items: center; color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                            <span style="margin-right: 8px;">←</span> Volver atrás
+                        </a>
+                    </div>
+                    <div class="header">
+                        <h1>Simulador de inversión</h1>
+                        <p>Planifica tu futuro financiero a largo plazo</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="form-group">
+                            <label for="montoInicial">Monto inicial ($)</label>
+                            <div>
+                                <input type="text" id="montoInicial" class="input-moneda" value="1.000.000" oninput="enmascararInput(this)">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="aporteMensual">Aporte mensual ($)</label>
+                            <div>
+                                <input type="text" id="aporteMensual" class="input-moneda" value="100.000" oninput="enmascararInput(this)">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="interesAnual">Interés anual rendimiento (%)</label>
+                            <input type="number" id="interesAnual" value="10" min="0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="comisionAnual">Comisión de administración anual (%)</label>
+                            <input type="number" id="comisionAnual" value="1.0" min="0" step="0.01">
+                        </div>
+                        <button onclick="calcularInversion()">Calcular rendimiento</button>
+                    </div>
+
+                    <div id="resultados" class="hidden" style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
+                        
+                        <div class="card">
+                            <h3>Proyecciones destacadas</h3>
+                            <div class="milestones-grid" id="milestones">
+                                </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Crecimiento del portafolio</h3>
+                            <div class="chart-container">
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Desglose año tras año</h3>
+                            <div class="table-container">
+                                <table id="tablaResultados">
+                                    <thead>
+                                        <tr>
+                                            <th>Año</th>
+                                            <th>Capital aportado</th>
+                                            <th>Intereses</th>
+                                            <th>Comisiones</th>
+                                            <th>Saldo final</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        </tbody>
+                                </table>
+                            </div>
+                            <button class="btn-excel" onclick="exportarExcel()">Descargar reporte en Excel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </main>
+
+    <footer>
+        <p>Finanzas personales © 2026</p>
+    </footer>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary: #2ecc71;
+            --primary-hover: #27ae60;
+            --text-main: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border-color: #e2e8f0;
+        }
+
+        .simulador-wrapper {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            box-sizing: border-box;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .simulador-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #1a252f;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            margin: 5px 0 0 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #1a252f;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .input-icon-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .input-icon-wrapper span {
+            position: absolute;
+            left: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .input-moneda {
+            padding-left: 28px !important;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-excel {
+            background-color: #1f7244;
+            margin-top: 20px;
+        }
+        .btn-excel:hover {
+            background-color: #154c2e;
+        }
+
+        .milestones-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .milestone-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .milestone-item:last-child {
+            border-bottom: none;
+        }
+
+        .milestone-year {
+            font-weight: 600;
+            background: #e8f8f0;
+            color: var(--primary-hover);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .milestone-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: auto;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+            min-width: 500px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            padding: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+
+    <script>
+        let chartInstance = null;
+        let datosExcel = [];
+
+        function enmascararInput(input) {
+            let valor = input.value.replace(/\D/g, "");
+            if (valor === "") {
+                input.value = "";
+                return;
+            }
+            input.value = parseInt(valor, 10).toLocaleString('es-CO');
+        }
+
+        function obtenerValorNumerico(id) {
+            const elemento = document.getElementById(id);
+            const valorLimpio = elemento.value.replace(/\./g, "");
+            return parseFloat(valorLimpio) || 0;
+        }
+
+        function formatMoneda(valor) {
+            const numeroRedondeado = Math.round(valor);
+            return '$ ' + numeroRedondeado.toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function calcularInversion() {
+            const montoInicial = obtenerValorNumerico('montoInicial');
+            const aporteMensual = obtenerValorNumerico('aporteMensual');
+            const tasaInteresAnual = (parseFloat(document.getElementById('interesAnual').value) || 0) / 100;
+            const tasaComisionAnual = (parseFloat(document.getElementById('comisionAnual').value) || 0) / 100;
+
+            const tasaInteresMensual = tasaInteresAnual / 12;
+            const tasaComisionMensual = tasaComisionAnual / 12;
+
+            let saldo = montoInicial;
+            let capitalAcumulado = montoInicial;
+            let interesesTotalesAcumulados = 0;
+            let comisionesTotalesAcumuladas = 0;
+
+            const añosClave = [1, 5, 10, 20, 50, 80];
+            const hitosResultados = {};
+            
+            const tbody = document.querySelector('#tablaResultados tbody');
+            tbody.innerHTML = '';
+            datosExcel = [];
+
+            const labelsGrafica = [];
+            const dataSaldoGrafica = [];
+            const dataCapitalGrafica = [];
+
+            for (let año = 1; año <= 80; año++) {
+                let interesesAño = 0;
+                let comisionesAño = 0;
+
+                for (let mes = 1; mes <= 12; mes++) {
+                    let intMes = saldo * tasaInteresMensual;
+                    let comMes = saldo * tasaComisionMensual;
+
+                    saldo += (intMes - comMes);
+                    interesesAño += intMes;
+                    comisionesAño += comMes;
+
+                    if (año === 1 && mes === 1) {
+                        // Solo capital inicial en el primer mes
+                    } else {
+                        saldo += aporteMensual;
+                        capitalAcumulado += aporteMensual;
+                    }
+                }
+
+                interesesTotalesAcumulados += interesesAño;
+                comisionesTotalesAcumuladas += comisionesAño;
+
+                if (añosClave.includes(año)) {
+                    hitosResultados[año] = saldo;
+                }
+
+                labelsGrafica.push(`Año ${año}`);
+                dataSaldoGrafica.push(Math.round(saldo));
+                dataCapitalGrafica.push(Math.round(capitalAcumulado));
+
+                datosExcel.push({
+                    "Año": año,
+                    "Capital aportado": Math.round(capitalAcumulado),
+                    "Intereses generados": Math.round(interesesTotalesAcumulados),
+                    "Comisiones pagadas": Math.round(comisionesTotalesAcumuladas),
+                    "Saldo final": Math.round(saldo)
+                });
+
+                const row = `<tr>
+                    <td>${año}</td>
+                    <td>${formatMoneda(capitalAcumulado)}</td>
+                    <td>${formatMoneda(interesesTotalesAcumulados)}</td>
+                    <td>${formatMoneda(comisionesTotalesAcumuladas)}</td>
+                    <td><strong>${formatMoneda(saldo)}</strong></td>
+                </tr>`;
+                tbody.innerHTML += row;
+            }
+
+            const milestonesDiv = document.getElementById('milestones');
+            milestonesDiv.innerHTML = '';
+            añosClave.forEach(año => {
+                milestonesDiv.innerHTML += `
+                    <div class="milestone-item">
+                        <span class="milestone-year">${año} ${año === 1 ? 'Año' : 'Años'}</span>
+                        <span class="milestone-value">${formatMoneda(hitosResultados[año])}</span>
+                    </div>
+                `;
+            });
+
+            const resDiv = document.getElementById('resultados');
+            resDiv.style.display = "flex";
+            resDiv.classList.remove('hidden');
+            
+            renderChart(labelsGrafica, dataSaldoGrafica, dataCapitalGrafica);
+        }
+
+        function renderChart(labels, saldos, capitales) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Saldo final',
+                            data: saldos,
+                            borderColor: '#2ecc71',
+                            backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                            fill: true,
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Solo capital',
+                            data: capitales,
+                            borderColor: '#7f8c8d',
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) label += ': ';
+                                    if (context.parsed.y !== null) {
+                                        label += formatMoneda(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return '$ ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportarExcel() {
+            if (datosExcel.length === 0) return;
+            const hoja = XLSX.utils.json_to_sheet(datosExcel);
+            const libro = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(libro, hoja, "Proyección financiera");
+            XLSX.writeFile(libro, "Simulacion_inversion.xlsx");
+        }
+    </script>
+
+    <script src="assets/js/app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+</body>
+</html>

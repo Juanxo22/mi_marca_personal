@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre mí | Juan Fernando López</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+
+    <header class="nav">
+        <nav>
+            <a href="../index.html">Inicio</a>
+            <a href="sobre.html">Sobre mí</a>
+            <a href="finanzas.html">Finanzas</a>
+            <a href="contacto.html">Contacto</a>
+        </nav>
+    </header>
+
+    <main class="section">
+        <div class="simulador-wrapper">
+            <div class="app-blogger-container">
+              <div class="header" style="text-align: center; padding: 10px 0;">
+                <div style="max-width: 500px; margin: 0 auto 20px auto;">
+                  <a href="javascript:history.back()" style="display: inline-flex; align-items: center; color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                      <span style="margin-right: 8px;">←</span> Volver atrás
+                  </a>
+                </div>  
+                <h1 style="margin: 0; font-size: 1.8rem; color: #1a252f;">Acelerador salida de daudas</h1>
+                  <p style="color: #7f8c8d; margin: 5px 0 0 0;">Estrategia de aceleración con presupuesto mensual fijo e inyección optimizada de capital liberado.</p>
+              </div>
+            
+              <div class="app-card-form" style="margin-bottom: 20px;">
+                <h3 class="app-card-title">⚙️ Parámetros Globales de Aceleración</h3>
+                <div class="grid-2-col">
+                  <div class="app-group">
+                    <label class="app-label">Abono Extra Mensual Inicial:</label>
+                    <input id="globalAbonoExtra" class="app-input" type="text" value="$200.000" onfocus="desformatearInput(this)" onblur="formatearInputMoneda(this)" />
+                    <div class="error-msg" id="err-globalAbonoExtra"></div>
+                  </div>
+                  <div class="app-group">
+                    <label class="app-label">Estrategia a Simular:</label>
+                    <select id="globalEstrategia" class="app-input" style="cursor: pointer;">
+                      <option value="nieve">Bola de Nieve (Menor saldo primero)</option>
+                      <option value="avalancha">Avalancha (Mayor tasa primero)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            
+              <div class="app-card-form">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                  <h3 class="app-card-title" style="margin: 0;">💳 Tus Deudas Actuales</h3>
+                  <button type="button" id="btnAgregarDeuda" class="app-btn-secondary" style="margin: 0; padding: 6px 12px;">+ Agregar Deuda</button>
+                </div>
+            
+                <div id="contenedorDeudas"></div>
+            
+                <div class="grid-3-col" style="margin-top: 24px; gap: 12px;">
+                  <button id="btnCalcular" class="app-btn-primary">Calcular Estrategia</button>
+                  <button id="btnLimpiar" class="app-btn-secondary" style="border-color: #64748b; color: #0c5bbb; background: rgba(240, 26, 26, 0.05)">Limpiar Formulario</button>
+                  <button id="btnExcel" class="app-btn-secondary" style="width: 100%; display: none;">📊 Descargar Excel</button>
+                </div>
+              </div>
+            
+              <div id="seccionResultados" style="display: none;">
+                <div class="grid-3-col" style="gap: 16px; margin-bottom: 16px;">
+                  <div class="app-card-kpi">
+                    <p class="app-kpi-title" style="color: #94a3b8;">Meses Sin Estrategia</p>
+                    <p id="kpiMesesSin" class="app-kpi-value">0</p>
+                  </div>
+                  <div class="app-card-kpi app-card-kpi-blue">
+                    <p class="app-kpi-title" style="color: #3b82f6;">Meses Con Estrategia</p>
+                    <p id="kpiMesesCon" class="app-kpi-value">0</p>
+                  </div>
+                  <div class="app-card-kpi app-card-kpi-green">
+                    <p class="app-kpi-title" style="color: #10b981;">Tiempo Ahorrado</p>
+                    <p id="kpiMesesAhorro" class="app-kpi-value">0 meses</p>
+                  </div>
+                </div>
+            
+                <div class="grid-3-col" style="gap: 16px; margin-bottom: 28px;">
+                  <div class="app-card-kpi">
+                    <p class="app-kpi-title" style="color: #94a3b8;">Intereses Sin Estrategia</p>
+                    <p id="kpiInteresSin" class="app-kpi-value">$0</p>
+                  </div>
+                  <div class="app-card-kpi app-card-kpi-blue">
+                    <p class="app-kpi-title" style="color: #3b82f6;">Intereses Con Estrategia</p>
+                    <p id="kpiInteresCon" class="app-kpi-value">$0</p>
+                  </div>
+                  <div class="app-card-kpi app-card-kpi-green">
+                    <p class="app-kpi-title" style="color: #10b981;">Intereses Ahorrados</p>
+                    <p id="kpiInteresAhorro" class="app-kpi-value">$0</p>
+                  </div>
+                </div>
+            
+                <div class="app-chart-card">
+                  <h3 class="app-table-section-title" style="margin-bottom: 16px;">📉 Curva de Amortización: Presupuesto Mensual Fijo</h3>
+                  <div class="app-chart-wrapper">
+                    <canvas id="graficoDeuda"></canvas>
+                  </div>
+                </div>
+            
+                <div class="app-table-section" style="margin-top: 28px;">
+                  <h3 class="app-table-section-title">📅 Proyección de Pagos Mes a Mes</h3>
+                  <div class="app-table-responsive-wrapper">
+                    <table id="tablaAmortizacion" class="app-table">
+                      <thead id="cabeceraTabla"></thead>
+                      <tbody id="cuerpoTabla"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+      .app-blogger-container {
+          background-color: #ffffff;
+          border-radius: 24px; 
+          box-sizing: border-box; 
+          color: #e2e8f0; 
+          margin: 0px auto; 
+          max-width: 1200px; 
+          padding: 24px; 
+          width: 100%;
+      }
+
+      .app-header {
+          border-bottom: 1px solid rgb(31, 41, 61); 
+          margin-bottom: 32px; 
+          padding-bottom: 20px;
+      }
+
+      .app-title {
+          color: white; 
+          font-size: 26px; 
+          font-weight: 700; 
+          letter-spacing: -0.5px; 
+          margin: 0px 0px 8px;
+      }
+
+      .app-subtitle {
+          color: #94a3b8; 
+          font-size: 14px; 
+          line-height: 1.5; 
+          margin: 0px;
+      }
+
+      .app-card-form {
+          background-color: #ffffff !important; /* Forzar blanco */
+          border-radius: 16px; 
+          border: 1px solid #e2e8f0 !important; /* Borde gris claro */
+          box-shadow: none !important;
+          box-sizing: border-box; 
+          margin-bottom: 20px; 
+          padding: 24px;
+      }
+
+      .deuda-item-card { background-color: #f8fafc !important; border: 1px solid #e2e8f0 !important; padding: 16px; border-radius: 12px; margin-bottom: 16px; color: #1e293b !important; }
+
+
+      .app-card-title {
+          color: #2563eb !important;
+          font-size: 12px; 
+          font-weight: 700; 
+          letter-spacing: 1px; 
+          text-transform: uppercase;
+      }
+
+      .app-group {
+          margin-bottom: 12px;
+      }
+
+      .app-label {
+          color: #64748b !important; 
+          display: block; 
+          font-size: 11px; 
+          font-weight: 600; 
+          letter-spacing: 0.5px; 
+          margin-bottom: 6px; 
+          text-transform: uppercase;
+      }
+
+      .app-input {
+          background-color: #f8fafc !important;
+          border-radius: 8px; 
+          border: 1px solid #cbd5e1 !important;
+          box-sizing: border-box; 
+          color: #1e293b !important;
+          font-size: 14px; 
+          outline: none; 
+          padding: 10px 14px; 
+          transition: border-color 0.2s; 
+          width: 100%;
+      }
+
+      .app-input:focus {
+          border-color: #3b82f6;
+      }
+
+      .error-msg {
+          color: #ef4444;
+          font-size: 11px;
+          margin-top: 4px;
+          min-height: 14px;
+      }
+
+      .grid-6-col { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+      .grid-3-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .grid-2-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+          
+      @media (max-width: 900px) {
+          .grid-6-col { grid-template-columns: repeat(3, 1fr); }
+      }
+
+      @media (max-width: 600px) {
+          .grid-6-col { grid-template-columns: 1fr; }
+          .grid-3-col { grid-template-columns: 1fr; }
+          .grid-2-col { grid-template-columns: 1fr; }
+      }
+
+      .app-btn-primary {
+          background-image: linear-gradient(135deg, rgb(59, 130, 246), rgb(29, 78, 216)); 
+          border-radius: 12px; 
+          border: none; 
+          box-shadow: rgba(59, 130, 246, 0.4) 0px 4px 14px; 
+          color: white; 
+          cursor: pointer; 
+          font-size: 14px; 
+          font-weight: 700; 
+          padding: 14px; 
+          transition: opacity 0.2s; 
+          width: 100%;
+      }
+
+      .app-btn-primary:hover { opacity: 0.9; }
+
+      .app-btn-secondary {
+          background-color: rgba(16, 185, 129, 0.1); 
+          border-radius: 8px; 
+          border: 1px solid rgba(16, 185, 129, 0.3); 
+          color: #10b981; 
+          cursor: pointer; 
+          font-size: 12px; 
+          font-weight: 600; 
+          padding: 8px 14px; 
+          transition: background 0.2s; 
+      }
+
+      .app-btn-secondary:hover { background-color: rgba(16, 185, 129, 0.2); }
+
+      .btn-eliminar {
+          background-color: rgba(239, 68, 68, 0.1);
+          border: 1px solid rgba(239, 68, 68, 0.3);
+          color: #ef4444;
+          border-radius: 6px;
+          padding: 4px 8px;
+          cursor: pointer;
+          font-size: 11px;
+      }
+
+      .btn-eliminar:hover { background-color: rgba(239, 68, 68, 0.2); }
+
+      .app-card-kpi {
+          background-color: #ffffff !important;
+          border-radius: 14px; 
+          border: 1px solid #e2e8f0 !important; 
+          padding: 16px 20px;
+      }
+
+      .app-card-kpi-green { border-left: 4px solid #10b981; border-color: rgb(22, 78, 99); }
+      .app-card-kpi-blue { border-left: 4px solid #3b82f6; border-color: rgb(30, 58, 138); }
+      .app-kpi-title { font-size: 11px; font-weight: 600; margin: 0; text-transform: uppercase; }
+      .app-kpi-value { color: #1e293b !important; font-size: 22px; font-weight: 700; margin: 6px 0px 0px; }
+
+      .app-table-section { box-sizing: border-box; }
+      .app-table-section-title { color: #1e293b !important; font-size: 16px; font-weight: 600; margin: 0px 0px 14px; }
+      .app-table-responsive-wrapper { background-color: #ffffff !important; border-radius: 12px; border: 1px solid #e2e8f0 !important; max-height: 500px; overflow: auto; }
+      .app-table { border-collapse: collapse; text-align: left; width: 100%; }
+      .app-table thead tr { background-color: #f9fafc; border-bottom: 1px solid rgb(36, 43, 55); color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+      .app-table th, .app-table td { padding: 10px 12px; white-space: nowrap; }
+      .app-table tbody { color: #334155 !important; font-size: 13px; }
+      .app-table-row:hover { background-color: #c6c7ca; }
+
+      .app-chart-card { background-color: #ffffff !important; border-radius: 16px; border: 1px solid #e2e8f0 !important; padding: 20px; }
+      .app-chart-wrapper { height: 260px; position: relative; width: 100%; }
+      #btnAgregarDeuda {
+          width: auto; /* Permite que el botón solo ocupe el espacio de su texto */
+          flex-shrink: 0; /* Evita que se encoja si el contenedor es estrecho */
+          padding: 8px 16px; /* Padding equilibrado horizontal y vertical */
+          white-space: nowrap; /* Evita que el texto salte de línea */
+      }
+      .btn-eliminar {
+          width: auto;
+          padding: 4px 10px;
+          font-size: 11px;
+          display: inline-flex; /* Ayuda a centrar el icono y texto */
+          align-items: center;
+          gap: 4px;
+      }    
+    </style>
+
+    <footer>
+        <p>Finanzas personales © 2026</p>
+    </footer>
+
+    <script>
+      let contadorDeudas = 0;
+      let graficoInstancia = null;
+
+      // --- FORMATEADORES VISUALES ---
+      function limpiarNumero(texto) {
+        if (!texto) return 0;
+        let str = texto.toString().replace(/[\$\s\.]/g, '');
+        return parseFloat(str) || 0;
+      }
+
+      function fxMoneda(val) {
+        return "$" + Math.round(val).toLocaleString('es-CO');
+      }
+
+      function fxPorcentaje(val) {
+        return val.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "%";
+      }
+
+      function formatearInputMoneda(input) {
+        let num = limpiarNumero(input.value);
+        input.value = num > 0 ? fxMoneda(num) : '';
+        calcularCuotaDinamica(input);
+      }
+
+      function desformatearInput(input) {
+        let num = limpiarNumero(input.value);
+        input.value = num > 0 ? num : '';
+      }
+
+      function formatearInputPorcentaje(input) {
+        let val = input.value.replace(/[\s%]/g, '').replace(',', '.');
+        let num = parseFloat(val);
+        if (!isNaN(num) && num > 0) {
+            input.value = fxPorcentaje(num);
+            input.setAttribute('data-valor', num);
+        } else {
+            input.value = '';
+            input.removeAttribute('data-valor');
+        }
+        calcularCuotaDinamica(input);
+      }
+
+      function desformatearPorcentaje(input) {
+        let cached = input.getAttribute('data-valor');
+        if (cached) {
+            input.value = cached;
+        } else {
+            input.value = input.value.replace(/[\s%]/g, '');
+        }
+      }
+
+      // --- LIMPIEZA AUTOMÁTICA DE ERRORES ---
+      function configurarLimpiezaAutomatica(tarjeta) {
+        const inputs = tarjeta.querySelectorAll('.app-input');
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                const errorDiv = input.nextElementSibling;
+                if (errorDiv && errorDiv.classList.contains('error-msg')) {
+                    errorDiv.innerText = "";
+                }
+            });
+        });
+      }
+
+      // --- CÁLCULO DE CUOTA ---
+      function calcularCuotaDinamica(inputOrigen) {
+        const tarjeta = inputOrigen.closest('.deuda-item-card');
+        if (!tarjeta) return;
+
+        const saldoPactado = limpiarNumero(tarjeta.querySelector('.d-saldo').value);
+        const tasInput = tarjeta.querySelector('.d-tasa');
+        const tasaEa = parseFloat(tasInput.getAttribute('data-valor') || tasInput.value);
+        const pactadas = parseInt(tarjeta.querySelector('.d-pactadas').value);
+        const cuotaOutput = tarjeta.querySelector('.d-cuota');
+
+        if (saldoPactado > 0 && !isNaN(tasaEa) && tasaEa > 0 && pactadas > 0) {
+          let tasaMes = Math.pow(1 + (tasaEa / 100), 1 / 12) - 1;
+          let cuotaCalculada = saldoPactado * (tasaMes * Math.pow(1 + tasaMes, pactadas)) / (Math.pow(1 + tasaMes, pactadas) - 1);
+          
+          if (!isNaN(cuotaCalculada) && isFinite(cuotaCalculada)) {
+            cuotaOutput.value = fxMoneda(cuotaCalculada);
+            cuotaOutput.setAttribute('data-cuota-calculada', cuotaCalculada);
+          } else {
+            cuotaOutput.value = '';
+          }
+        } else {
+          cuotaOutput.value = '';
+        }
+      }
+
+      function asignarEventosCalculoDinamico(tarjeta) {
+        tarjeta.querySelectorAll('.d-pactadas, .d-pendientes').forEach(input => {
+          input.addEventListener('input', () => calcularCuotaDinamica(input));
+        });
+      }
+
+      // --- CARGA INICIAL ---
+      window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('btnAgregarDeuda').addEventListener('click', () => agregarTarjetaDeuda());
+        document.getElementById('btnCalcular').addEventListener('click', () => controladorCalcular());
+        document.getElementById('btnLimpiar').addEventListener('click', () => controladorLimpiar());
+        document.getElementById('btnExcel').addEventListener('click', () => controladorDescargarExcel());
+
+        agregarTarjetaDeuda({ nombre: "Crédito Automóvil", saldo: 12000000, tasa: 12.0, pactadas: 48, pendientes: 36 });
+        agregarTarjetaDeuda({ nombre: "Tarjeta de Crédito", saldo: 4500000, tasa: 22.5, pactadas: 24, pendientes: 18 });
+      });
+
+      function agregarTarjetaDeuda(datos = null) {
+        contadorDeudas++;
+        const contenedor = document.getElementById('contenedorDeudas');
+        if (!contenedor) return;
+
+        const div = document.createElement('div');
+        div.className = 'deuda-item-card';
+        div.id = `tarjeta-deuda-${contadorDeudas}`;
+        
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <span class="app-card-title" style="color:#94a3b8">Deuda #${contadorDeudas}</span>
+              <button type="button" class="btn-eliminar" onclick="eliminarTarjetaDeuda(${contadorDeudas})">❌ Eliminar</button>
+          </div>
+          <div class="grid-6-col">
+              <div class="app-group">
+                  <label class="app-label">Descripción</label>
+                  <input type="text" class="app-input d-nombre" value="${datos ? datos.nombre : 'Deuda ' + contadorDeudas}" required />
+                  <div class="error-msg field-err-nombre"></div>
+              </div>
+              <div class="app-group">
+                  <label class="app-label">Saldo Pactado</label>
+                  <input type="text" class="app-input d-saldo" value="${datos ? fxMoneda(datos.saldo) : ''}" onfocus="desformatearInput(this)" onblur="formatearInputMoneda(this)" required />
+                  <div class="error-msg field-err-saldo"></div>
+              </div>
+              <div class="app-group">
+                  <label class="app-label">Tasa EA</label>
+                  <input type="text" class="app-input d-tasa" value="${datos ? fxPorcentaje(datos.tasa) : ''}" data-valor="${datos ? datos.tasa : ''}" onfocus="desformatearPorcentaje(this)" onblur="formatearInputPorcentaje(this)" required />
+                  <div class="error-msg field-err-tasa"></div>
+              </div>
+              <div class="app-group">
+                  <label class="app-label">Plazo Pactado</label>
+                  <input type="number" class="app-input d-pactadas" value="${datos ? datos.pactadas : ''}" min="1" required />
+                  <div class="error-msg field-err-pactadas"></div>
+              </div>
+              <div class="app-group">
+                  <label class="app-label">Cuotas Pendientes</label>
+                  <input type="number" class="app-input d-pendientes" value="${datos ? datos.pendientes : ''}" min="1" required />
+                  <div class="error-msg field-err-pendientes"></div>
+              </div>
+              <div class="app-group">
+                  <label class="app-label">Cuota Mensual</label>
+                  <input type="text" class="app-input d-cuota" style="background-color: #0b0d10; color: #a3a3a3; cursor: not-allowed;" readonly placeholder="Autocalculado" />
+                  <div class="error-msg field-err-cuota"></div>
+              </div>
+          </div>
+        `;
+
+        contenedor.appendChild(div);
+        asignarEventosCalculoDinamico(div);
+        configurarLimpiezaAutomatica(div); // Activado[cite: 4]
+        
+        if (datos) {
+          let sInput = div.querySelector('.d-saldo');
+          calcularCuotaDinamica(sInput);
+        }
+      }
+
+      function eliminarTarjetaDeuda(id) {
+        const tarjeta = document.getElementById(`tarjeta-deuda-${id}`);
+        if (tarjeta) tarjeta.remove();
+      }
+
+      // --- VALIDACIÓN Y SIMULACIÓN ---
+      function validarFormulario() {
+        let valido = true;
+        const abonoInput = document.getElementById('globalAbonoExtra');
+        const errGlobal = document.getElementById('err-globalAbonoExtra');
+        if (errGlobal) errGlobal.innerText = "";
+
+        if (!abonoInput || limpiarNumero(abonoInput.value) < 0) {
+            if (errGlobal) errGlobal.innerText = "Mínimo $0 o superior.";
+            valido = false;
+        }
+
+        const tarjetas = document.querySelectorAll('.deuda-item-card');
+        if(tarjetas.length === 0) {
+            alert("Debes añadir por lo menos una deuda para simular.");
+            return false;
+        }
+
+        tarjetas.forEach(t => {
+            let n = t.querySelector('.d-nombre'), errN = t.querySelector('.field-err-nombre');
+            let s = t.querySelector('.d-saldo'), errS = t.querySelector('.field-err-saldo');
+            let tas = t.querySelector('.d-tasa'), errTas = t.querySelector('.field-err-tasa');
+            let pac = t.querySelector('.d-pactadas'), errPac = t.querySelector('.field-err-pactadas');
+            let pen = t.querySelector('.d-pendientes'), errPen = t.querySelector('.field-err-pendientes');
+            let cuo = t.querySelector('.d-cuota'), errCuo = t.querySelector('.field-err-cuota');
+
+            [errN, errS, errTas, errPac, errPen, errCuo].forEach(e => { if(e) e.innerText = ""; });
+
+            if(!n.value.trim()) { if(errN) errN.innerText = "Obligatorio"; valido = false; }
+            if(limpiarNumero(s.value) <= 0) { if(errS) errS.innerText = "Debe ser > $0"; valido = false; }
+            
+            let tVal = parseFloat(tas.getAttribute('data-valor') || tas.value);
+            if(isNaN(tVal) || tVal < 0.1 || tVal > 100) { if(errTas) errTas.innerText = "Rango 0.1% - 100%"; valido = false; }
+
+            let pacVal = parseInt(pac.value);
+            let penVal = parseInt(pen.value);
+
+            if(pacVal <= 0 || !pac.value) { if(errPac) errPac.innerText = "Debe ser > 0"; valido = false; }
+            if(penVal <= 0 || !pen.value) { if(errPen) errPen.innerText = "Debe ser > 0"; valido = false; }
+            if(penVal > pacVal) { if(errPen) errPen.innerText = "No supera pactadas"; valido = false; }
+            if(!cuo.value || limpiarNumero(cuo.value) <= 0) { if(errCuo) errCuo.innerText = "Error de cálculo"; valido = false; }
+        });
+
+        return valido;
+      }
+
+      function capturarDatosDeudas() {
+        const lista = [];
+        document.querySelectorAll('.deuda-item-card').forEach((t, index) => {
+            let tasInput = t.querySelector('.d-tasa');
+            let cuoInput = t.querySelector('.d-cuota');
+            
+            let saldoOriginal = limpiarNumero(t.querySelector('.d-saldo').value);
+            let tasaEa = parseFloat(tasInput.getAttribute('data-valor') || tasInput.value);
+            let cuotasPactadas = parseInt(t.querySelector('.d-pactadas').value);
+            let cuotasPendientes = parseInt(t.querySelector('.d-pendientes').value);
+            let cuotaMensual = parseFloat(cuoInput.getAttribute('data-cuota-calculada') || limpiarNumero(cuoInput.value));
+            
+            let nCuotaOriginalActiva = (cuotasPactadas - cuotasPendientes) + 1;
+            let tMes = Math.pow(1 + (tasaEa / 100), 1 / 12) - 1;
+            let sRunning = saldoOriginal;
+            for (let i = 1; i < nCuotaOriginalActiva; i++) {
+                let iMes = sRunning * tMes;
+                let cMes = Math.min(cuotaMensual, sRunning + iMes);
+                sRunning -= (cMes - iMes);
+            }
+
+            lista.push({
+                idOriginal: index,
+                nombre: t.querySelector('.d-nombre').value,
+                saldoOriginal: saldoOriginal,
+                saldoVivoInicial: sRunning,
+                tasaEa: tasaEa,
+                cuotasPactadas: cuotasPactadas,
+                cuotasPendientes: cuotasPendientes,
+                cuotaMensual: cuotaMensual
+            });
+        });
+        return lista;
+      }
+
+      // --- MOTOR FINANCIERO ---
+      function simularEstrategia(deudasOriginales, abonoExtraInicial, estrategia) {
+        function obtenerEstadoEnCuota(d, cuotaArranque) {
+          let tMes = Math.pow(1 + (d.tasaEa / 100), 1 / 12) - 1;
+          let sRunning = d.saldoOriginal;
+          let cFija = d.cuotaMensual;
+          
+          let intEnCuota = 0;
+          let capEnCuota = 0;
+
+          for (let i = 1; i <= d.cuotasPactadas; i++) {
+            let iMes = sRunning * tMes;
+            let cMes = Math.min(cFija, sRunning + iMes);
+            let abonoCap = cMes - iMes;
+            
+            if (i === cuotaArranque) {
+              intEnCuota = iMes;
+              capEnCuota = abonoCap;
+              break;
+            }
+            sRunning -= abonoCap;
+          }
+          return { saldoVivo: sRunning, interesPeriodo: intEnCuota, capitalPeriodo: capEnCuota, tasaMes: tMes };
+        }
+
+        let deudasCon = deudasOriginales.map((d, index) => {
+            let nCuotaOriginalActiva = (d.cuotasPactadas - d.cuotasPendientes) + 1;
+            let estadoInicial = obtenerEstadoEnCuota(d, nCuotaOriginalActiva);
+            return {
+                id: index, 
+                nombre: d.nombre, 
+                saldo: estadoInicial.saldoVivo, 
+                tasaMes: estadoInicial.tasaMes,
+                cuotaMinima: d.cuotaMensual, 
+                tasaEa: d.tasaEa
+            };
+        });
+
+        let deudasSin = deudasOriginales.map((d, index) => {
+            let nCuotaOriginalActiva = (d.cuotasPactadas - d.cuotasPendientes) + 1;
+            let estadoInicial = obtenerEstadoEnCuota(d, nCuotaOriginalActiva);
+            return {
+                id: index, 
+                saldo: estadoInicial.saldoVivo,
+                tasaMes: estadoInicial.tasaMes,
+                cuotaMinima: d.cuotaMensual
+            };
+        });
+
+        const sumaCuotasMinimas = deudasCon.reduce((acc, d) => acc + d.cuotaMinima, 0);
+        const presupuestoFijoEstrategia = sumaCuotasMinimas + abonoExtraInicial;
+
+        let historialCon = [];
+        let historialSin = [];
+        let totalInteresSin = 0, totalInteresCon = 0, mes = 0;
+
+        while (deudasCon.some(d => d.saldo > 1) && mes < 360) {
+            mes++;
+            let registroMes = { mes: mes, detallesDeudas: {} };
+            let presupuestoMesActual = presupuestoFijoEstrategia;
+            let pozoParaDistribuir = presupuestoMesActual;
+
+            for (let d of deudasCon) {
+              if (d.saldo <= 1) {
+                registroMes.detallesDeudas[d.id] = { cuota: 0, cap: 0, int: 0, saldo: 0 };
+                continue;
+              }
+              let intMes = d.saldo * d.tasaMes;
+              totalInteresCon += intMes;
+              registroMes.detallesDeudas[d.id] = { cuota: 0, cap: 0, int: intMes, saldo: d.saldo };
+            }
+
+            for (let d of deudasCon) {
+              if (d.saldo <= 1) continue;
+
+              let intMes = registroMes.detallesDeudas[d.id].int;
+              let pMinimo = d.cuotaMinima;
+              let maxRequerido = d.saldo + intMes;
+              let pagoEfectivo = Math.min(pMinimo, maxRequerido);
+              
+              if (maxRequerido - pMinimo < 1) {
+                pagoEfectivo = maxRequerido;
+              }
+
+              d.saldo -= (pagoEfectivo - intMes);
+              pozoParaDistribuir -= pagoEfectivo;
+
+              registroMes.detallesDeudas[d.id].cuota = pagoEfectivo;
+              registroMes.detallesDeudas[d.id].cap = pagoEfectivo - intMes;
+              registroMes.detallesDeudas[d.id].saldo = Math.max(0, d.saldo);
+            }
+
+            if (pozoParaDistribuir > 0) {
+                let prioritariasVivas = deudasCon.filter(d => d.saldo > 1);
+                if (estrategia === 'nieve') {
+                    prioritariasVivas.sort((a, b) => a.saldo - b.saldo);
+                } else {
+                    prioritariasVivas.sort((a, b) => b.tasaEa - a.tasaEa);
+                }
+
+                for (let dTarget of prioritariasVivas) {
+                  if (pozoParaDistribuir <= 0) break;
+                  let saldoPendienteReal = dTarget.saldo;
+                  if (saldoPendienteReal > 1) {
+                    let abonoPosible = Math.min(pozoParaDistribuir, dTarget.saldo + (dTarget.saldo * dTarget.tasaMes));
+                    if (abonoPosible >= dTarget.saldo) abonoPosible = dTarget.saldo; 
+
+                    dTarget.saldo -= abonoPosible;
+                    pozoParaDistribuir -= abonoPosible;
+
+                    registroMes.detallesDeudas[dTarget.id].cuota += abonoPosible;
+                    registroMes.detallesDeudas[dTarget.id].cap += abonoPosible;
+                    registroMes.detallesDeudas[dTarget.id].saldo = Math.max(0, dTarget.saldo);
+                  }
+                }
+            }
+            
+            registroMes.abonoExtra = (presupuestoMesActual - sumaCuotasMinimas);
+            registroMes.totalPagadoMes = presupuestoMesActual - pozoParaDistribuir;
+            registroMes.saldoTotalPendiente = deudasCon.reduce((acc, curr) => acc + Math.max(0, curr.saldo), 0);
+            historialCon.push(registroMes);
+        }
+        let mesesTotalesCon = mes;
+
+        mes = 0;
+        while (deudasSin.some(d => d.saldo > 1) && mes < 360) {
+            mes++;
+            let registroMesSin = { mes: mes };
+            for (let d of deudasSin) {
+              if (d.saldo <= 1) continue;
+              let interesMes = d.saldo * d.tasaMes;
+              let cuotaMes = d.cuotaMinima;
+              if ((d.saldo + interesMes) - cuotaMes < 1 || d.saldo + interesMes <= cuotaMes) cuotaMes = d.saldo + interesMes;
+              d.saldo -= (cuotaMes - interesMes);
+              totalInteresSin += interesMes;
+            }
+            registroMesSin.saldoTotalPendiente = deudasSin.reduce((acc, curr) => acc + Math.max(0, curr.saldo), 0);
+            historialSin.push(registroMesSin);
+        }
+        return { deudasConIniciales: deudasOriginales.map((d, index) => obtenerEstadoEnCuota(d, (d.cuotasPactadas - d.cuotasPendientes) + 1).saldoVivo), mesesTotalesSin: mes, mesesTotalesCon, totalInteresSin, totalInteresCon, historialCon, historialSin };
+      }
+
+      // --- CONTROLADOR PRINCIPAL ---
+      function controladorCalcular() {
+        if (!validarFormulario()) return;
+        const deudas = capturarDatosDeudas();
+        const abonoExtra = limpiarNumero(document.getElementById('globalAbonoExtra').value);
+        const estrategia = document.getElementById('globalEstrategia').value;
+        const deudasOrdenadas = [...deudas];
+        if (estrategia === 'nieve') deudasOrdenadas.sort((a, b) => a.saldoVivoInicial - b.saldoVivoInicial);
+        else deudasOrdenadas.sort((a, b) => b.tasaEa - a.tasaEa);
+
+        const res = simularEstrategia(deudas, abonoExtra, estrategia);
+        document.getElementById('seccionResultados').style.display = 'block';
+        document.getElementById('btnExcel').style.display = 'inline-block';
+        document.getElementById('kpiMesesSin').innerText = `${res.mesesTotalesSin} meses`;
+        document.getElementById('kpiMesesCon').innerText = `${res.mesesTotalesCon} meses`;
+        document.getElementById('kpiMesesAhorro').innerText = `${Math.max(0, res.mesesTotalesSin - res.mesesTotalesCon)} meses`;
+        document.getElementById('kpiInteresSin').innerText = fxMoneda(res.totalInteresSin);
+        document.getElementById('kpiInteresCon').innerText = fxMoneda(res.totalInteresCon);
+        document.getElementById('kpiInteresAhorro').innerText = fxMoneda(Math.max(0, res.totalInteresSin - res.totalInteresCon));
+
+        const cabecera = document.getElementById('cabeceraTabla');
+        let htmlSub = '';
+        deudasOrdenadas.forEach(() => { htmlSub += `<th style="border-left:1px solid #2e3748; padding: 6px;">Cuota</th><th style="padding: 6px;">Capital</th><th style="padding: 6px;">Interés</th><th style="padding: 6px;">Saldo</th>`; });
+        cabecera.innerHTML = `<tr><th rowspan="2" style="text-align:center; vertical-align:middle; padding: 10px;">Mes</th><th rowspan="2" style="vertical-align:middle; padding: 10px;">Abono Extra</th><th rowspan="2" style="vertical-align:middle; padding: 10px; color:#3b82f6;">Total Pagado</th>${deudasOrdenadas.map(d => `<th colspan="4" style="text-align:center; border-left:1px solid #2e3748; padding: 10px;">${d.nombre}</th>`).join('')}</tr><tr>${htmlSub}</tr>`;
+
+        const cuerpo = document.getElementById('cuerpoTabla');
+        cuerpo.innerHTML = "";
+        res.historialCon.forEach(h => {
+            let fila = `<tr class="app-table-row"><td style="text-align:center; font-weight:600">${h.mes}</td><td>${fxMoneda(h.abonoExtra)}</td><td style="font-weight:700; background-color: rgba(59, 130, 246, 0.05)">${fxMoneda(h.totalPagadoMes)}</td>`;
+            deudasOrdenadas.forEach((d) => {
+                let det = h.detallesDeudas[d.idOriginal];
+                fila += `<td style="color:${det.cuota === 0 ? '#e2e8f0' : '#64748b'}">${fxMoneda(det.cuota)}</td><td style="color:${det.cap === 0 ? '#e2e8f0' : '#10b981'}">${fxMoneda(det.cap)}</td><td style="color:${det.int === 0 ? '#e2e8f0' : '#f59e0b'}">${fxMoneda(det.int)}</td><td style="font-weight:500; color:${det.saldo === 0 ? '#e2e8f0' : '#64748b'}">${fxMoneda(det.saldo)}</td>`;
+            });
+            cuerpo.innerHTML += fila + `</tr>`;
+        });
+
+        let totalMesesGrafico = Math.max(res.historialCon.length, res.historialSin.length);
+        let labelsX = Array.from({length: totalMesesGrafico + 1}, (_, i) => "Mes " + i);
+        let saldoInicialGrafico = res.deudasConIniciales.reduce((acc, curr) => acc + curr, 0);
+        let datosSerieCon = [saldoInicialGrafico];
+        let datosSerieSin = [saldoInicialGrafico];
+        for(let i=0; i < totalMesesGrafico; i++) {
+            datosSerieCon.push(res.historialCon[i] ? res.historialCon[i].saldoTotalPendiente : 0);
+            datosSerieSin.push(res.historialSin[i] ? res.historialSin[i].saldoTotalPendiente : 0);
+        }
+        if(graficoInstancia) graficoInstancia.destroy();
+        const ctx = document.getElementById('graficoDeuda').getContext('2d');
+        graficoInstancia = new Chart(ctx, {
+            type: 'line',
+            data: { labels: labelsX, datasets: [{ label: 'Estrategia de Flujo Fijo', data: datosSerieCon, borderColor: '#3b82f6', borderWidth: 2.5, fill: false, tension: 0.1, pointRadius: 0 }, { label: 'Esquema Tradicional Mínimo', borderColor: '#ef4444', data: datosSerieSin, borderWidth: 2, borderDash: [5, 5], fill: false, tension: 0.1, pointRadius: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: { x: { grid: { color: '#242b37' }, ticks: { color: '#64748b' } }, y: { grid: { color: '#242b37' }, ticks: { color: '#64748b' } } } }
+        });
+      }
+
+      function controladorLimpiar() {
+        document.getElementById('contenedorDeudas').innerHTML = "";
+        document.getElementById('seccionResultados').style.display = 'none';
+        document.getElementById('btnExcel').style.display = 'none';
+        document.getElementById('globalAbonoExtra').value = '$0';
+        if(graficoInstancia) graficoInstancia.destroy();
+        agregarTarjetaDeuda({ nombre: "", saldo: "", tasa: "", pactadas: "", pendientes: "" });
+      }
+
+      function controladorDescargarExcel() {
+        const tabla = document.getElementById('tablaAmortizacion');
+        if (!tabla || tabla.rows.length === 0) return;
+        const wb = XLSX.utils.table_to_book(tabla, { raw: true });
+        XLSX.writeFile(wb, "Plan_Libertad_Financiera.xlsx");
+      }
+      
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+</body>
+</html>
