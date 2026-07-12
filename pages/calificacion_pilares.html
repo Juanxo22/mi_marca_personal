@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilares de Educación Financiera | Juan Fernando López</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            
+            /* Colores del semáforo de diagnóstico */
+            --color-critica: #ef4444;   /* Rojo */
+            --color-mala: #f97316;      /* Naranja */
+            --color-regular: #eab308;   /* Amarillo */
+            --color-buena: #3b82f6;     /* Azul */
+            --color-muybuena: #2ecc71;  /* Verde */
+        }
+
+        .simulador-wrapper { 
+            width: 100%; 
+            max-width: 700px; 
+            margin: 0 auto; 
+        }
+
+        .card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
+            margin-bottom: 25px; 
+        }
+
+        .section {
+            padding-top: 0px !important; 
+        }
+
+        .pilar-section-title {
+            color: #1e293b;
+            border-left: 4px solid #2563eb;
+            padding-left: 10px;
+            margin: 30px 0 15px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .pregunta-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pregunta-text {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* Diseño de opciones en filas adaptables (Grid de 5 columnas) */
+        .opciones-group {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .opcion-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 10px 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .opcion-label input {
+            margin-bottom: 6px;
+            width: auto;
+            cursor: pointer;
+        }
+
+        .opcion-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: var(--text-main);
+        }
+
+        /* Cuando el radio button está seleccionado */
+        .opcion-label:has(input:checked) {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           Estilos del Bloque de Resultados (Tarjetas con Barras de Progreso)
+           ========================================================================== */
+        #resultado { 
+            display: none; 
+            max-width: 700px; 
+            margin: 20px auto; 
+        }
+
+        .pilar-resultado-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .pilar-resultado-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .pilar-resultado-header .pilar-name {
+            color: var(--text-main);
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pilar-resultado-header .pilar-status {
+            font-size: 0.8rem;
+            padding: 3px 12px;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Badges de Estado Coloreados */
+        .badge-critica { background-color: var(--color-critica); }
+        .badge-mala { background-color: var(--color-mala); }
+        .badge-regular { background-color: var(--color-regular); color: #1e293b; }
+        .badge-buena { background-color: var(--color-buena); }
+        .badge-muybuena { background-color: var(--color-muybuena); }
+
+        /* Contenedor de la barra de progreso (Fondo gris) */
+        .progress-bar-container {
+            background-color: #e2e8f0;
+            border-radius: 9999px;
+            width: 100%;
+            height: 12px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        /* Relleno interno dinámico de la barra */
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%; /* Se calcula dinámicamente en JS */
+            border-radius: 9999px;
+            transition: width 0.8s ease-out;
+        }
+
+        /* Colores de relleno para las barras */
+        .progress-bar-fill.bar-critica { background-color: var(--color-critica); }
+        .progress-bar-fill.bar-mala { background-color: var(--color-mala); }
+        .progress-bar-fill.bar-regular { background-color: var(--color-regular); }
+        .progress-bar-fill.bar-buena { background-color: var(--color-buena); }
+        .progress-bar-fill.bar-muybuena { background-color: var(--color-muybuena); }
+
+        /* Ajustes adaptables para pantallas móviles */
+        @media (max-width: 600px) {
+            .opciones-group {
+                grid-template-columns: 1fr;
+                gap: 5px;
+            }
+            .opcion-label {
+                flex-direction: row;
+                justify-content: flex-start;
+                padding: 10px 15px;
+            }
+            .opcion-label input {
+                margin-bottom: 0;
+                margin-right: 12px;
+            }
+            .pilar-resultado-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .pilar-resultado-header .score-badge {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="nav">
+        <nav>
+            <a href="../index.html">Inicio</a>
+            <a href="sobre.html">Sobre mí</a>
+            <a href="finanzas.html">Finanzas</a>
+            <a href="contacto.html">Contacto</a>
+        </nav>
+    </header>
+
+    <main class="section">        
+        <div class="simulador-wrapper">
+            <div class="card">
+                <div style="margin: 0 auto 20px auto;">
+                    <a href="javascript:history.back()" style="display: inline-flex; align-items: center; color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                        <span style="margin-right: 8px;">←</span> Volver atrás
+                    </a>
+                </div>
+                
+                <h1 style="text-align: center; margin-bottom: 5px; color: var(--text-main);">Cuestionario de Salud Financiera</h1>
+                <p style="text-align: center; margin-bottom: 30px; color: var(--text-muted);">Evalúa tus 5 pilares financieros esenciales y conoce tu diagnóstico gráfico.</p>
+                
+                <form id="formPilares">
+                    <div id="contenedorPreguntas"></div>
+                    
+                    <button type="button" class="btn" style="margin-top: 25px; width: 100%;" onclick="calcularPilares()">Evaluar mis pilares</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="resultado" class="card">
+            <h3 style="text-align: center; font-size: 1.4rem; margin-bottom: 25px; color: var(--text-main);">Tu Diagnóstico por Pilares</h3>
+            <div id="resumenPilares"></div>
+            <button class="btn-secundario" style="margin-top: 15px; width: 100%;" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">Realizar test de nuevo</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>Finanzas personales © 2026</p>
+    </footer>
+
+    <script>
+        // Estructura de datos completa de los 5 pilares y sus 25 preguntas reestructuradas
+        const cuestionario = {
+            "Presupuesto": [
+                { id: 1, text: "Antes de comenzar un nuevo mes, elaboro un presupuesto con los ingresos y gastos que espero tener." },
+                { id: 2, text: "Durante el mes reviso y actualizo mi presupuesto cuando cambian mis ingresos o mis gastos." },
+                { id: 3, text: "Tengo definido un presupuesto anual que me permite anticipar gastos importantes como vacaciones, impuestos, seguros o educación." },
+                { id: 4, text: "Cuando debo tomar una decisión de compra importante, primero verifico si está contemplada dentro de mi presupuesto." },
+                { id: 5, text: "Al finalizar el mes comparo lo que había presupuestado con lo que realmente ocurrió." }
+            ],
+            "Control de gastos": [
+                { id: 6, text: "Registro diariamente o con frecuencia todos los gastos que realizo, incluso los de pequeño valor." },
+                { id: 7, text: "Si hoy me preguntaran cuánto gasté durante la última semana, podría responder con bastante precisión." },
+                { id: 8, text: "Cuando descubro que estoy gastando más de lo planeado, tomo acciones para corregirlo." },
+                { id: 9, text: "Identifico fácilmente cuáles son los gastos innecesarios que puedo reducir." },
+                { id: 10, text: "Conozco exactamente en qué categorías (alimentación, transporte, entretenimiento, vivienda, etc.) se va la mayor parte de mi dinero." }
+            ],
+            "Ahorro": [
+                { id: 11, text: "Cada vez que recibo ingresos, separo primero el dinero destinado al ahorro antes de comenzar a gastar." },
+                { id: 12, text: "Ahorro todos los meses, independientemente del monto que reciba." },
+                { id: 13, text: "Mi ahorro mensual representa al menos el 10% de mis ingresos." },
+                { id: 14, text: "Dispongo de un fondo de emergencia suficiente para cubrir entre tres y seis meses de mis gastos." },
+                { id: 15, text: "Evito utilizar mis ahorros para gastos que no sean realmente importantes o emergencias." }
+            ],
+            "Deuda": [
+                { id: 16, text: "Conozco la diferencia entre una deuda que genera valor y una deuda destinada al consumo." },
+                { id: 17, text: "El pago mensual de todas mis deudas representa menos del 30% de mis ingresos." },
+                { id: 18, text: "Antes de adquirir una nueva deuda analizo si realmente la necesito y si podré pagarla cómodamente." },
+                { id: 19, text: "Pago puntualmente las cuotas de mis créditos y tarjetas de crédito." },
+                { id: 20, text: "Tengo un plan definido para disminuir o eliminar mis deudas." }
+            ],
+            "Inversión": [
+                { id: 21, text: "Cuento con un portafolio de inversión adaptado a mis objetivos financieros." },
+                { id: 22, text: "Antes de invertir, analizo los riesgos y comprendo el funcionamiento de la inversión." },
+                { id: 23, text: "Mis inversiones siguen una estrategia definida y no dependen de las noticias o de las emociones del momento." },
+                { id: 24, text: "Reviso periódicamente el desempeño de mis inversiones sin realizar cambios impulsivos." },
+                { id: 25, text: "Invierto pensando en objetivos de largo plazo y no buscando ganancias rápidas." }
+            ]
+        };
+
+        const opciones = [
+            { texto: "Nunca", valor: 1 },
+            { texto: "Casi nunca", valor: 2 },
+            { texto: "A veces", valor: 3 },
+            { texto: "Casi siempre", valor: 4 },
+            { texto: "Siempre", valor: 5 }
+        ];
+
+        // Construir el formulario en el DOM automáticamente al cargar la ventana
+        document.addEventListener("DOMContentLoaded", () => {
+            const contenedor = document.getElementById("contenedorPreguntas");
+            let html = "";
+
+            for (const [pilar, preguntas] of Object.entries(cuestionario)) {
+                html += `<h3 class="pilar-section-title">${pilar}</h3>`;
+                
+                preguntas.forEach(p => {
+                    html += `
+                        <div class="pregunta-item">
+                            <p class="pregunta-text">${p.id}. ${p.text}</p>
+                            <div class="opciones-group">
+                    `;
+                    
+                    opciones.forEach(opc => {
+                        html += `
+                            <label class="opcion-label">
+                                <input type="radio" name="p_${p.id}" value="${opc.valor}" required>
+                                ${opc.texto}
+                            </label>
+                        `;
+                    });
+                    
+                    html += `</div></div>`;
+                });
+            }
+            contenedor.innerHTML = html;
+        });
+
+        // Calcular puntajes acumulados por bloques
+        function calcularPilares() {
+            const form = document.getElementById("formPilares");
+            
+            if (!form.checkValidity()) {
+                alert("Por favor, responde todas las preguntas del cuestionario para obtener tu diagnóstico completo.");
+                return;
+            }
+
+            const resultadosPorPilar = {};
+
+            for (const [pilar, preguntas] of Object.entries(cuestionario)) {
+                let sumaPilar = 0;
+                preguntas.forEach(p => {
+                    const seleccionada = document.querySelector(`input[name="p_${p.id}"]:checked`);
+                    if (seleccionada) {
+                        sumaPilar += parseInt(seleccionada.value, 10);
+                    }
+                });
+                resultadosPorPilar[pilar] = sumaPilar;
+            }
+
+            mostrarResultados(resultadosPorPilar);
+        }
+
+        // Asignación de rangos basada en las métricas solicitadas
+        function obtenerRango(puntos) {
+            if (puntos >= 1 && puntos <= 5) return { rango: "Crítica", clase: "critica" };
+            if (puntos >= 6 && puntos <= 10) return { rango: "Mala", clase: "mala" };
+            if (puntos >= 11 && puntos <= 15) return { rango: "Regular", clase: "regular" };
+            if (puntos >= 16 && puntos <= 20) return { rango: "Buena", clase: "buena" };
+            if (puntos > 20) return { rango: "Muy Buena", clase: "muybuena" };
+            return { rango: "Desconocido", clase: "" };
+        }
+
+        // Renderizar las barras gráficas de progreso y los textos en el DOM
+        function mostrarResultados(resultados) {
+            const contenedorResumen = document.getElementById("resumenPilares");
+            contenedorResumen.innerHTML = "";
+
+            for (const [pilar, puntos] of Object.entries(resultados)) {
+                const diagnostico = obtenerRango(puntos);
+                
+                // Calcular porcentaje proporcional en base a un máximo posible de 25 puntos
+                const porcentaje = Math.round((puntos / 25) * 100);
+                
+                const pilarHtml = `
+                    <div class="pilar-resultado-card">
+                        <div class="pilar-resultado-header">
+                            <span class="pilar-name">
+                                ${pilar}
+                                <span class="pilar-status badge-${diagnostico.clase}">${diagnostico.rango}</span>
+                            </span>
+                            <span class="score-badge" style="color: var(--text-main); font-size: 0.9rem; font-weight: 600;">
+                                ${puntos} / 25 pts (${porcentaje}%)
+                            </span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill bar-${diagnostico.clase}" style="width: ${porcentaje}%;"></div>
+                        </div>
+                    </div>
+                `;
+                contenedorResumen.innerHTML += pilarHtml;
+            }
+
+            // Hacer visible la tarjeta de diagnóstico y deslizar la pantalla de forma limpia
+            const divResultado = document.getElementById("resultado");
+            divResultado.style.display = "block";
+            divResultado.scrollIntoView({ behavior: "smooth" });
+        }
+    </script>
+</body>
+</html>

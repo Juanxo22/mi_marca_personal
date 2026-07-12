@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de Riesgo Inversor | Juan Fernando López</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary-blue: #2563eb;
+            --primary-light: #eff6ff;
+            
+            /* Colores de los Perfiles de Riesgo */
+            --color-conservador: #3b82f6;  /* Azul */
+            --color-moderado: #eab308;     /* Amarillo */
+            --color-agresivo: #ef4444;     /* Rojo */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        .simulador-wrapper { 
+            width: 100%; 
+            max-width: 700px; 
+            margin: 0 auto; 
+        }
+
+        .card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
+            margin-bottom: 25px; 
+        }
+
+        .section {
+            padding-top: 0px !important; 
+        }
+
+        /* Contenedor individual para cada pregunta */
+        .pregunta-card {
+            background: #f7f5f5;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.01);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .pregunta-card:hover {
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05);
+        }
+
+        /* Encabezado interno de la pregunta */
+        .pregunta-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .pregunta-numero {
+            background: var(--primary-light);
+            color: var(--primary-blue);
+            font-weight: 700;
+            font-size: 0.9rem;
+            min-width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .pregunta-text {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* Grupo de opciones organizadas verticalmente en lista */
+        .opciones-vertical-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Bloque label de la opción completamente cliqueable */
+        .opcion-bloque-label {
+            display: flex;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 14px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        /* Radio button */
+        .opcion-bloque-label input[type="radio"] {
+            margin: 0 14px 0 0;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-blue);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        /* Viñeta de letra (A, B, C...) */
+        .opcion-letra {
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .opcion-bloque-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        /* Estado seleccionado dinámico */
+        .opcion-bloque-label:has(input:checked) {
+            background: var(--primary-light);
+            border-color: var(--primary-blue);
+            color: #1e40af;
+            font-weight: 500;
+        }
+
+        .opcion-bloque-label:has(input:checked) .opcion-letra {
+            color: var(--primary-blue);
+        }
+
+        /* Botón de acción principal */
+        .btn-enviar {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s ease;
+            margin-top: 25px;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-enviar:hover {
+            background: #1d4ed8;
+        }
+
+        /* ==========================================================================
+           Bloque de Resultados e Inversiones
+           ========================================================================== */
+        #resultado { 
+            display: none; 
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px dashed var(--border-color);
+        }
+
+        .perfil-header-card {
+            text-align: center;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .bg-conservador { background-color: var(--color-conservador); }
+        .bg-moderado { background-color: var(--color-moderado); color: #1e293b; text-shadow: none; }
+        .bg-agresivo { background-color: var(--color-agresivo); }
+
+        .recomendacion-box {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary-blue);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.98rem;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .recomendacion-box ul {
+            margin: 10px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .recomendacion-box li {
+            margin-bottom: 6px;
+        }
+
+        .nota-sugerencia {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 25px;
+            font-style: italic;
+            text-align: center;
+            line-height: 1.5;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="nav">
+        <nav>
+            <a href="../index.html">Inicio</a>
+            <a href="sobre.html">Sobre mí</a>
+            <a href="finanzas.html">Finanzas</a>
+            <a href="contacto.html">Contacto</a>
+        </nav>
+    </header>
+
+    <main class="section">        
+        <div class="simulador-wrapper">
+            <!-- Única Tarjeta del Cuestionario -->
+            <div class="card">
+                <div style="margin: 0 auto 20px auto;">
+                    <a href="javascript:history.back()" style="display: inline-flex; align-items: center; color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                        <span style="margin-right: 8px;">←</span> Volver atrás
+                    </a>
+                </div>
+                
+                <!-- Título Superior del Formulario -->
+                <h1 style="text-align: center; margin-bottom: 5px; color: var(--text-main);">Perfil de riesgo inversor</h1>
+                <p style="text-align: center; margin-bottom: 30px; color: var(--text-muted);">Descubre tu tolerancia real a las variaciones del mercado y los activos sugeridos según la literatura financiera.</p>
+                
+                <!-- Formulario -->
+                <form id="formPerfil">
+                    <div id="contenedorPreguntas"></div>
+                    
+                    <button type="button" class="btn-enviar" onclick="calcularPerfil()">Analizar mi perfil inversor</button>
+                </form>
+
+                <!-- Bloque de Resultados Interno (Se muestra al procesar) -->
+                <div id="resultado">
+                    <h3 style="text-align: center; font-size: 1.4rem; margin-bottom: 20px; color: var(--text-main);">Tu Diagnóstico Inversor</h3>
+                    
+                    <div id="perfilBadge" class="perfil-header-card"></div>
+                    
+                    <div id="sugerenciasInversion" class="recomendacion-box"></div>
+                    
+                    <p class="nota-sugerencia">
+                        * <strong>Nota aclaratoria:</strong> Los resultados arrojados por este formulario constituyen únicamente sugerencias educativas y simulaciones basadas en teoría financiera general de portafolios. No representan, bajo ningún caso, una oferta comercial, asesoría formal de inversiones o captación legal de recursos.
+                    </p>
+
+                    <button class="btn-secundario" style="margin-top: 25px; width: 100%; border-radius: 10px; padding: 12px;" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); location.reload();">Realizar test de nuevo</button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Finanzas personales © 2026</p>
+    </footer>
+
+    <script>
+        // Set de preguntas estructuradas conceptualmente
+        const preguntasPerfil = [
+            {
+                id: 1,
+                text: "¿Qué plazo de inversión es mas acorde contigo?",
+                opciones: [
+                    { texto: "Menos de 1 año", valor: 1 },
+                    { texto: "De 1 a 3 años", valor: 2 },
+                    { texto: "De 3 a 5 años", valor: 3 },
+                    { texto: "De 5 a 10 años", valor: 4 },
+                    { texto: "Más de 10 años", valor:  5 }
+                ]
+            },
+            {
+                id: 2,
+                text: "¿Qué porcentaje de sus ingresos mensuales estables puede destinar de forma constante a la inversión?",
+                opciones: [
+                    { texto: "Menos del 5%, mi presupuesto actual es muy ajustado", valor: 1 },
+                    { texto: "Entre el 5% y el 10%", valor: 2 },
+                    { texto: "Entre el 11% y el 20%", valor: 3 },
+                    { texto: "Más del 20% de mis ingresos mensuales", valor: 5 }
+                ]
+            },
+            {
+                id: 3,
+                text: "¿Cuál es su nivel de conocimiento y experiencia práctica con productos financieros de inversión?",
+                opciones: [
+                    { texto: "Nulo. Nunca he invertido y no conozco cómo funcionan los mercados", valor: 1 },
+                    { texto: "Bajo. Conozco productos básicos como cuentas de ahorro tradicionales o CDTs", valor: 2 },
+                    { texto: "Medio. Entiendo el concept de diversificación, fondos de inversión y acciones", valor: 3 },
+                    { texto: "Avanzado. Invierto directamente de forma recurrente y entiendo la volatilidad profunda", valor: 5 }
+                ]
+            },
+            {
+                id: 4,
+                text: "Si su portafolio de inversión cae un 15% en un mes debido a fluctuaciones del mercado, ¿cómo reaccionaría normalmente?",
+                opciones: [
+                    { texto: "Retiro todo de inmediato para evitar seguir perdiendo dinero (Aversión extrema)", valor: 1 },
+                    { texto: "Me preocupo bastante y evalúo traspasar el saldo a activos más seguros", valor: 2 },
+                    { texto: "Mantengo la calma, entiendo que el mercado es cíclico y espero que se recupere", valor: 4 },
+                    { texto: "Aprovecho la oportunidad para invertir más capital a precios más bajos (Descuento)", valor: 5 }
+                ]
+            },
+            {
+                id: 5,
+                text: "¿Qué frase describe mejor su actitud general frente al equilibrio entre riesgo y rendimiento?",
+                opciones: [
+                    { texto: "Prefiero mantener mi dinero seguro, aunque gane muy poco o apenas empate a la inflación", valor: 1 },
+                    { texto: "Busco un crecimiento estable con variaciones bajas, aceptando pequeñas fluctuaciones", valor: 2 },
+                    { texto: "Deseo un crecimiento balanceado y estoy dispuesto a asumir pérdidas temporales moderadas", valor: 3 },
+                    { texto: "Busco el máximo rendimiento posible a largo plazo y asumo fluctuaciones agresivas", valor: 5 }
+                ]
+            },
+            {
+                id: 6,
+                text: "Imagine que una inversión puede duplicar su valor en un año, pero también tiene la probabilidad de perder la mitad de su capital. ¿Qué porcentaje de sus ahorros colocaría allí?",
+                opciones: [
+                    { texto: "Nada en absoluto", valor: 1 },
+                    { texto: "Un porcentaje pequeño (Menos del 10%)", valor: 2 },
+                    { texto: "Un porcentaje moderado (Entre 10% y 30%)", valor: 4 },
+                    { texto: "Una parte sustancial de mis ahorros (Más del 30%)", valor: 5 }
+                ]
+            },
+            {
+                id: 7,
+                text: "¿Cómo describiría la estabilidad actual de su principal fuente de ingresos (trabajo, negocio, etc.)?",
+                opciones: [
+                    { texto: "Inestable o altamente variable mes a mes", valor: 1 },
+                    { texto: "Estable, pero con bajas probabilidades de crecimiento a corto plazo", valor: 3 },
+                    { texto: "Muy estable, sólida y con flujos predecibles/crecientes", valor: 5 }
+                ]
+            }
+        ];
+
+        const letrasOpciones = ["A", "B", "C", "D", "E"];
+
+        // Inyección dinámica de las tarjetas de preguntas
+        document.addEventListener("DOMContentLoaded", () => {
+            const contenedor = document.getElementById("contenedorPreguntas");
+            let html = "";
+
+            preguntasPerfil.forEach((p, indexPregunta) => {
+                html += `
+                    <div class="pregunta-card">
+                        <div class="pregunta-header">
+                            <div class="pregunta-numero">${indexPregunta + 1}</div>
+                            <p class="pregunta-text">${p.text}</p>
+                        </div>
+                        <div class="opciones-vertical-group">
+                `;
+                
+                p.opciones.forEach((opc, indexOpcion) => {
+                    const letra = letrasOpciones[indexOpcion] || "-";
+                    html += `
+                        <label class="opcion-bloque-label">
+                            <input type="radio" name="perfil_p_${p.id}" value="${opc.valor}" required>
+                            <span class="opcion-letra">${letra}.</span>
+                            <span>${opc.texto}</span>
+                        </label>
+                    `;
+                });
+                
+                html += `</div></div>`;
+            });
+            contenedor.innerHTML = html;
+        });
+
+        function calcularPerfil() {
+            const form = document.getElementById("formPerfil");
+            
+            if (!form.checkValidity()) {
+                alert("Por favor, responde todas las preguntas para procesar tu perfil de riesgo de forma precisa.");
+                return;
+            }
+
+            let puntajeTotal = 0;
+            preguntasPerfil.forEach(p => {
+                const seleccionada = document.querySelector(`input[name="perfil_p_${p.id}"]:checked`);
+                if (seleccionada) {
+                    puntajeTotal += parseInt(seleccionada.value, 10);
+                }
+            });
+
+            mostrarResultadosPerfil(puntajeTotal);
+        }
+
+        function mostrarResultadosPerfil(puntos) {
+            const badge = document.getElementById("perfilBadge");
+            const sugerencias = document.getElementById("sugerenciasInversion");
+            
+            let titulo = "";
+            let clase = "";
+            let recomendacionHtml = "";
+
+            if (puntos >= 7 && puntos <= 16) {
+                titulo = `PERFIL CONSERVADOR (${puntos} / 35 puntos)`;
+                clase = "bg-conservador";
+                recomendacionHtml = `
+                    <strong>Estrategia sugerida: Preservación del Capital</strong><br><br>
+                    Su prioridad principal es proteger sus ahorros frente a pérdidas severas, aceptando rendimientos más moderados a cambio de una alta certidumbre, seguridad y disponibilidad de sus fondos.<br><br>
+                    <strong>Tipos de activos recomendados:</strong>
+                    <ul>
+                        <li>CDTs (Certificados de Depósito a Término) de entidades vigiladas.</li>
+                        <li>Fondos de inversión colectiva (FICs) de mercado monetario o cuentas de ahorro de alto rendimiento.</li>
+                        <li>Bonos soberanos (de deuda pública) con altas calificaciones crediticias.</li>
+                    </ul>
+                `;
+            } else if (puntos >= 17 && puntos <= 26) {
+                titulo = `PERFIL MODERADO (${puntos} / 35 puntos)`;
+                clase = "bg-moderado";
+                recomendacionHtml = `
+                    <strong>Estrategia sugerida: Crecimiento Balanceado</strong><br><br>
+                    Busca un punto intermedio: capturar rendimientos que superen cómodamente a la inflación sin arriesgar el capital por completo. Está dispuesto a tolerar variaciones moderadas en el corto plazo a cambio de ganancias constantes en horizontes de mediano plazo.<br><br>
+                    <strong>Tipos de activos recomendados:</strong>
+                    <ul>
+                        <li>Portafolios diversificados multi-activo (ej. 60% Renta Fija / 40% Renta Variable).</li>
+                        <li>Fondos o FIIs (Fondos de Inversión Inmobiliaria) que distribuyan rentas periódicas.</li>
+                        <li>ETFs globales indexados de índices estables o acciones estables de alta capitalización ("Blue chips").</li>
+                    </ul>
+                `;
+            } else {
+                titulo = `PERFIL AGRESIVO (${puntos} / 35 puntos)`;
+                clase = "bg-agresivo";
+                recomendacionHtml = `
+                    <strong>Estrategia sugerida: Crecimiento de Capital Exponencial</strong><br><br>
+                    Su enfoque principal está en maximizar el crecimiento de la riqueza en el largo plazo. Cuenta con la estabilidad psicológica y financiera para entender que las caídas profundas del mercado representan volatilidad transitoria y oportunidades de compra, no pérdidas definitivas.<br><br>
+                    <strong>Tipos de activos recomendados:</strong>
+                    <ul>
+                        <li>Renta variable pura y directa (Acciones individuales en mercados locales o internacionales).</li>
+                        <li>ETFs sectoriales de alta volatilidad (Tecnología, innovación, mercados emergentes como el S&P 500 o NASDAQ).</li>
+                        <li>Fondos de capital privado, startups o activos alternativos de alto riesgo como complementos marginales.</li>
+                    </ul>
+                `;
+            }
+
+            badge.className = `perfil-header-card ${clase}`;
+            badge.innerText = titulo;
+            sugerencias.innerHTML = recomendacionHtml;
+
+            // Despliega y hace scroll suave al resultado dentro de la misma tarjeta
+            const divResultado = document.getElementById("resultado");
+            divResultado.style.display = "block";
+            divResultado.scrollIntoView({ behavior: "smooth" });
+        }
+    </script>
+</body>
+</html>

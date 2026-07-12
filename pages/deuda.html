@@ -22,14 +22,13 @@
         <div class="simulador-wrapper">
             <div class="simulador-wrapper" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #2c3e50; padding: 20px; box-sizing: border-box; width: 100%; display: flex; justify-content: center;">
                 <div class="simulador-container" style="width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box;">
-                    <div style="max-width: 500px; margin: 0 auto 20px auto;">
-                        <a href="javascript:history.back()" style="display: inline-flex; align-items: center; color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
-                            <span style="margin-right: 8px;">←</span> Volver atrás
-                        </a>
-                    </div>
                     <div class="header" style="text-align: center; padding: 10px 0;">
+                        <div style="max-width: 500px; margin: 0 auto 20px auto;">
+                            <a href="javascript:history.back()" style="display: inline-flex; align-items: center; color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                                <span style="margin-right: 8px;">←</span> Volver atrás
+                            </a>
+                        </div>
                         <h1 style="margin: 0; font-size: 1.8rem; color: #1a252f;">Simulador de deuda</h1>
-                        <p style="color: #7f8c8d; margin: 5px 0 0 0;">Proyecta abonos a capital y descubre cuánto dinero ahorrar</p>
                     </div>
 
                     <div class="card" style="background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); box-sizing: border-box; width: 100%;">
@@ -105,6 +104,12 @@
     <footer>
         <p>Finanzas personales © 2026</p>
     </footer>
+
+    <style>
+        .section {
+            padding-top: 0px !important; 
+        }
+    </style>
 
     <script>
         function limpiarVal(v) { return parseFloat(v.toString().replace(/\$/g, "").replace(/,/g, "").replace(/%/g, "")) || 0; }

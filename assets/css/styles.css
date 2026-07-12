@@ -110,6 +110,7 @@ main, .section {
     box-shadow: 0 10px 20px rgba(0,0,0,0.05); cursor: pointer; transition: 0.3s;
     font-size: 1.2rem; font-weight: bold;
 }
+
 .card-btn:hover { transform: translateY(-10px); background: #f1f5f9; }
 
 .btn-volver { 
